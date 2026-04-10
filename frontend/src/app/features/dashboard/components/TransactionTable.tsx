@@ -1,5 +1,4 @@
 import { TransactionPublic } from '../services/api';
-import { CompositeRiskBar } from './CompositeRiskBar';
 
 interface TransactionTableProps {
   transactions: TransactionPublic[];
@@ -21,6 +20,9 @@ export function TransactionTable({ transactions, onSelectTransaction }: Transact
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                Customer ID
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Transaction ID
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
@@ -31,9 +33,6 @@ export function TransactionTable({ transactions, onSelectTransaction }: Transact
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Confidence
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
-                Fraud Score
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Status
@@ -48,7 +47,10 @@ export function TransactionTable({ transactions, onSelectTransaction }: Transact
                 className="hover:bg-gray-50 cursor-pointer transition-colors"
               >
                 <td className="px-4 py-4 whitespace-nowrap">
-                  <span className="text-sm font-medium text-gray-900">{transaction.id}</span>
+                  <span className="text-sm text-gray-900">{transaction.id}</span>
+                </td>
+                <td className="px-4 py-4 whitespace-nowrap">
+                  <span className="text-sm font-medium text-gray-900">{transaction.uuid}</span>
                 </td>
                 <td className="px-4 py-4 whitespace-nowrap">
                   <span className="text-sm text-gray-900">${transaction.amount.toLocaleString()}</span>
@@ -68,13 +70,6 @@ export function TransactionTable({ transactions, onSelectTransaction }: Transact
                   }`}>
                     {transaction.confidence_score * 100}%
                   </span>
-                </td>
-                <td className="px-4 py-4" style={{ minWidth: '180px' }}>
-                  <CompositeRiskBar 
-                    riskScore={transaction.risk_score} 
-                    confidenceScore={transaction.confidence_score}  
-                    size="small"
-                  />
                 </td>
                 { transaction.transaction_status && (
                 <td className="px-4 py-4 whitespace-nowrap">

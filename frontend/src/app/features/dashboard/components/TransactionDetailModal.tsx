@@ -1,5 +1,4 @@
 import { X, CheckCircle, Ban } from 'lucide-react';
-import { CompositeRiskBar } from './CompositeRiskBar';
 import { TransactionPublic } from '../services/api';
 import { apiReviewTransaction } from '../services/api';
 
@@ -18,6 +17,8 @@ export function TransactionDetailModal({
     await apiReviewTransaction({ transaction_id: transaction!.id, status: status });
   }
   if (!transaction) return null;
+
+const formatCategory = (category: string) => category.startsWith('es_') ? category.slice(3) : category;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -38,8 +39,12 @@ export function TransactionDetailModal({
           {/* Transaction Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             <div>
-              <label className="text-sm text-gray-600">Transaction ID</label>
+              <label className="text-sm text-gray-600">Customer ID</label>
               <p className="text-base font-medium text-gray-900 mt-1">{transaction.id}</p>
+            </div>
+            <div>
+              <label className="text-sm text-gray-600">Transaction ID</label>
+              <p className="text-base font-medium text-gray-900 mt-1">{transaction.uuid}</p>
             </div>
             <div>
               <label className="text-sm text-gray-600">Amount</label>
@@ -53,16 +58,16 @@ export function TransactionDetailModal({
                 {transaction.time.toLocaleString()}
               </p>
             </div>
+            <div>
+              <label className="text-sm text-gray-600">Category</label>
+              <p className="text-base font-medium text-gray-900 mt-1">{formatCategory(transaction.category)}</p>
+            </div>
+            <div>
+              <label className="text-sm text-gray-600">Device Type</label>
+              <p className="text-base font-medium text-gray-900 mt-1">{transaction.device_type}</p>
+            </div>
           </div>
-
-          {/* Risk & Confidence */}
-          <div>
-            <h3 className="text-sm font-medium text-gray-900 mb-3">Fraud Score</h3>
-            <CompositeRiskBar
-              riskScore={transaction.risk_score}
-              confidenceScore={transaction.confidence_score}
-            />
-          </div>
+            
 
         {/* Actions */}
         <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-200 bg-gray-50 -mx-4 sm:-mx-6 px-4 sm:px-6 py-4 rounded-b-lg">
