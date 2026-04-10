@@ -12,6 +12,7 @@ import {
   Cpu,
   Zap,
 } from 'lucide-react';
+import { apiCreateTransaction, apiMockTransactions } from '../services/api';
 
 // ─── types ───────────────────────────────────────────────────────────────────
 
@@ -41,7 +42,7 @@ enum Category {
 
   
 interface TransactionFormData {
-  customerId:      string;
+  customerId:      number | null;
   amount:          string;
   merchantName:      string;
   transactionTime: string;
@@ -53,7 +54,7 @@ interface TransactionFormData {
 }
 
 const emptyForm = (): TransactionFormData => ({
-  customerId:      '',
+  customerId:      null,
   amount:          '',
   merchantName:      '',
   transactionTime: '',
@@ -67,9 +68,9 @@ const emptyForm = (): TransactionFormData => ({
 // ─── constants ────────────────────────────────────────────────────────────────
 
 const GENDERS     = [
-  { label: "Male", value: "male" },
-  { label: "Female", value: "female" },
-  { label: "Other", value: "other" },
+  { label: "Male", value: "M" },
+  { label: "Female", value: "F" },
+  { label: "Other", value: "U" },
 ] as const;
 
 const CATEGORIES  = [
@@ -91,8 +92,7 @@ const CATEGORIES  = [
 const DEVICE_TYPES = ['Mobile', 'Desktop', 'Tablet', 'Unknown'] as const;
 const MODELS      = [
   { label: "Model LOG", value: "log" },
-  { label: "Model GB", value: "gb" },
-  { label: "Model RF", value: "rf" }
+  { label: "Model GB", value: "gb" }
 ] as const;
 
 // ─── component ───────────────────────────────────────────────────────────────
@@ -105,10 +105,26 @@ export default function TransactionAnalysis() {
     setForm(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleCreate = () => {
-
-    
+  const handleCreate = async () => {
+    const response = {
+      amount: parseFloat(form.amount),
+      time: new Date(form.transactionTime).toISOString(),
+      category: form.category,
+      merchant_name: form.merchantName,
+      customer_id: form.customerId,
+      device_name: form.deviceName,
+      customer_dob: form.DoB,
+      customer_gender: form.customerGender,
+      model_key: form.model
+    };
+     await apiCreateTransaction(response);
+    navigate('/dashboard');
   };
+
+  const handleMockData = async () => {
+    await apiMockTransactions();
+    navigate('/dashboard');
+  }
 
   const handleReset = () => {
     setForm(emptyForm());
@@ -120,6 +136,16 @@ export default function TransactionAnalysis() {
 
   return (
     <div className="space-y-6">
+      <button className='px-4 py-2 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition'
+        style={{
+          padding: "10px 16px",
+          fontSize: "14px",
+          cursor: "pointer",
+        }}
+        onClick={handleMockData}
+      >
+        Generate Mock Data
+      </button>
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
@@ -135,31 +161,31 @@ export default function TransactionAnalysis() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Input Form */}
-        <div className="col-span-2">
-          <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-5">
+        <div className="lg:col-span-2">
+          <div className="bg-white border border-gray-200 rounded-lg p-4 sm:p-6 space-y-5">
             <h2 className="text-lg font-semibold text-gray-900">Transaction Details</h2>
 
             {/* Row 1 */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   <User className="w-4 h-4 inline mr-2" />
                   Customer ID
                 </label>
                 <input
-                  type="text"
-                  value={form.customerId}
+                  type="number"
+                  value={form.customerId || ''}
                   onChange={e => handleChange('customerId', e.target.value)}
-                  placeholder="e.g., CUST001"
+                  placeholder="e.g., 001"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   <DollarSign className="w-4 h-4 inline mr-2" />
-                  Amount ($)
+                  Amount ($) 
                 </label>
                 <input
                   type="number"
@@ -172,7 +198,7 @@ export default function TransactionAnalysis() {
             </div>
 
             {/* Row 2 */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   <Store className="w-4 h-4 inline mr-2" />
@@ -201,7 +227,7 @@ export default function TransactionAnalysis() {
             </div>
 
             {/* Row 3 */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   <Users className="w-4 h-4 inline mr-2" />
@@ -231,7 +257,7 @@ export default function TransactionAnalysis() {
             </div>
 
             {/* Row 4 */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   <Tag className="w-4 h-4 inline mr-2" />
@@ -268,7 +294,7 @@ export default function TransactionAnalysis() {
                 <Cpu className="w-4 h-4 inline mr-2" />
                 ML Model
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {MODELS.map(m => (
                   <button
                     key={m.value}
@@ -286,7 +312,7 @@ export default function TransactionAnalysis() {
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4">
+            <div className="flex flex-wrap gap-3 pt-4">
               <button
                 onClick={handleCreate}
                 disabled={!isFormValid}
