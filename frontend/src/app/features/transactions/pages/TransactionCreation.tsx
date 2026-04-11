@@ -95,24 +95,33 @@ export default function TransactionAnalysis() {
   const [form, setForm] = useState<TransactionFormData>(emptyForm());
 
   const handleChange = (field: keyof TransactionFormData, value: string) => {
-    setForm(prev => ({ ...prev, [field]: value }));
+    setForm(prev => ({ ...prev,
+    [field]: field === 'customerId' ? (value === '' ? null : Number(value)) : value,
+    }));
   };
 
   const handleCreate = async () => {
+  try {
     const response = {
       amount: parseFloat(form.amount),
-      time: new Date(form.transactionTime).toISOString(),
+      time: form.transactionTime
+        ? new Date(form.transactionTime).toISOString()
+        : new Date().toISOString(),
       category: form.category,
       merchant_name: form.merchantName,
-      customer_id: form.customerId,
+      customer_id: Number(form.customerId),
       device_name: form.deviceName,
       customer_dob: form.DoB,
       customer_gender: form.customerGender,
       model_key: 'log'
     };
-     await apiCreateTransaction(response);
-    navigate('/dashboard');
-  };
+    await apiCreateTransaction(response);
+  } catch (e) {
+    console.error('Create transaction error:', e);
+  } finally {
+    navigate('/dashboard', { state: { newCustomerId: Number(form.customerId), highlightNew: true } });
+  }
+};
 
   const handleMockData = async () => {
     await apiMockTransactions();
@@ -273,7 +282,13 @@ export default function TransactionAnalysis() {
                 Actions
               </label>
               <button
-                className="px-4 py-2 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition text-sm"
+                onClick={handleMockData}
+                className='px-4 py-2 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition'
+                style={{
+                  padding: "10px 16px",
+                  fontSize: "14px",
+                  cursor: "pointer",
+                }}
               >
                 Generate Mock Data
               </button>
